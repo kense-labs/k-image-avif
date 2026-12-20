@@ -1,4 +1,4 @@
-namespace core;
+namespace image_avif_core;
 
 import std;
 

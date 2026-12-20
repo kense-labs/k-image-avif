@@ -1,7 +1,7 @@
 namespace image_avif;
 
 import std;
-import .internal.core;
+import .internal.image_avif_core;
 
 struct AvifInfo {
     ok:          bool = false,
@@ -23,7 +23,7 @@ fn avif_diagnostic(rc: i64) -> const u8[:] {
 }
 
 fn build_avif_fixture(brand: const u8[:], width: i64, height: i64, depth: i64, channels: i64) -> u8[>..] {
-    return core::build_avif(brand, width, height, depth, channels);
+    return image_avif_core::build_avif(brand, width, height, depth, channels);
 }
 
 fn decode_avif(data: const u8[:]) -> AvifInfo {
@@ -36,22 +36,22 @@ fn decode_avif(data: const u8[:]) -> AvifInfo {
     var channels:  i64 = 0;
 
     while pos + 8 <= data.len {
-        let box_sz = core::u32_be(data, pos);
+        let box_sz = image_avif_core::u32_be(data, pos);
         if box_sz < 8 || pos + box_sz > data.len {
             return AvifInfo { ok: false, rc: 2, .. };
         }
-        if core::eq4(data, pos + 4, "ftyp") && box_sz >= 12 {
-            if core::eq4(data, pos + 8, "avif") {
+        if image_avif_core::eq4(data, pos + 4, "ftyp") && box_sz >= 12 {
+            if image_avif_core::eq4(data, pos + 8, "avif") {
                 has_brand = true;
                 is_seq = false;
-            } else if core::eq4(data, pos + 8, "avis") {
+            } else if image_avif_core::eq4(data, pos + 8, "avis") {
                 has_brand = true;
                 is_seq = true;
             }
-        } else if core::eq4(data, pos + 4, "ispe") && box_sz >= 20 {
-            width = core::u32_be(data, pos + 12);
-            height = core::u32_be(data, pos + 16);
-        } else if core::eq4(data, pos + 4, "pixi") && box_sz >= 14 {
+        } else if image_avif_core::eq4(data, pos + 4, "ispe") && box_sz >= 20 {
+            width = image_avif_core::u32_be(data, pos + 12);
+            height = image_avif_core::u32_be(data, pos + 16);
+        } else if image_avif_core::eq4(data, pos + 4, "pixi") && box_sz >= 14 {
             channels = data[pos + 12] as i64;
             bit_depth = data[pos + 13] as i64;
         }
@@ -64,7 +64,7 @@ fn decode_avif(data: const u8[:]) -> AvifInfo {
     if width <= 0 || height <= 0 || width > 16384 || height > 16384 {
         return AvifInfo { ok: false, rc: 3, .. };
     }
-    if !core::valid_bit_depth(bit_depth) || channels < 1 || channels > 4 {
+    if !image_avif_core::valid_bit_depth(bit_depth) || channels < 1 || channels > 4 {
         return AvifInfo { ok: false, rc: 4, .. };
     }
     return AvifInfo {

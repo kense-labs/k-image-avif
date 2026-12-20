@@ -2,7 +2,7 @@
   "scope": "纯 K AVIF (ISOBMFF ftyp/ispe/pixi) 盒子解析器，校验 avif/avis 品牌、空间尺寸与 8/10/12 位深及通道数。",
   "domain": "品牌(avif/avis/mp42)、位深 8/10/12/16、通道与尺寸共 32 组 AVIF 容器验证。",
   "mutant": [
-    "    if !core::valid_bit_depth(bit_depth) || channels < 1 || channels > 4 {",
+    "    if !image_avif_core::valid_bit_depth(bit_depth) || channels < 1 || channels > 4 {",
     "    if channels < 1 || channels > 4 {"
   ]
 }
