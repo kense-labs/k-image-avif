@@ -13,7 +13,7 @@ struct AvifInfo {
     is_sequence: bool = false,
 }
 
-fn avif_diagnostic(rc: i64) -> const u8[:] {
+inline fn avif_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "invalid_ftyp_brand"; }
     if rc == 2 { return "malformed_isobmff_box"; }
@@ -22,11 +22,11 @@ fn avif_diagnostic(rc: i64) -> const u8[:] {
     return "unknown_error";
 }
 
-fn build_avif_fixture(brand: const u8[:], width: i64, height: i64, depth: i64, channels: i64) -> u8[>..] {
+inline fn build_avif_fixture(brand: const u8[:], width: i64, height: i64, depth: i64, channels: i64) -> u8[>..] {
     return image_avif_core::build_avif(brand, width, height, depth, channels);
 }
 
-fn decode_avif(data: const u8[:]) -> AvifInfo {
+inline fn decode_avif(data: const u8[:]) -> AvifInfo {
     var pos: i64 = 0;
     var has_brand = false;
     var is_seq = false;
@@ -52,8 +52,10 @@ fn decode_avif(data: const u8[:]) -> AvifInfo {
             width = image_avif_core::u32_be(data, pos + 12);
             height = image_avif_core::u32_be(data, pos + 16);
         } else if image_avif_core::eq4(data, pos + 4, "pixi") && box_sz >= 14 {
-            channels = data[pos + 12] as i64;
-            bit_depth = data[pos + 13] as i64;
+            let p12 = pos + 12;
+            let p13 = pos + 13;
+            channels = (if p12 >= 0 && p12 < data.len { data[p12] } else { 0 }) as i64;
+            bit_depth = (if p13 >= 0 && p13 < data.len { data[p13] } else { 0 }) as i64;
         }
         pos += box_sz;
     }
